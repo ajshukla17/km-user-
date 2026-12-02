@@ -26,6 +26,7 @@ export default function LoginPage() {
   const [isActive, setIsActive] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [localLoading, setLocalLoading] = useState(false);
+  const [logoError, setLogoError] = useState(false);
   const [signInError, setSignInError] = useState(null);
 
   useEffect(() => {
@@ -113,47 +114,47 @@ export default function LoginPage() {
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '8px',
-            marginBottom: '48px',
+            justifyContent: 'center',
+            marginBottom: '44px',
           }}
         >
-          <svg
-            width="24"
-            height="15"
-            viewBox="0 0 22 14"
-            fill="none"
-            aria-hidden="true"
-          >
-            <polyline
-              points="0,7 4,7 6,1 8,13 10,7 14,7 16,3 18,10 20,7 22,7"
-              stroke="#4ade80"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {!logoError ? (
+            <img
+              src="/knockmedic-logo.png"
+              alt="KnockMedic"
+              onError={() => setLogoError(true)}
+              style={{
+                height: '36px',
+                width: 'auto',
+                objectFit: 'contain',
+                display: 'block',
+                filter: 'invert(1) hue-rotate(180deg) saturate(1.15) brightness(1.08)',
+              }}
             />
-          </svg>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'baseline',
-              fontSize: '16px',
-              fontWeight: 700,
-              color: '#FFFFFF',
-              letterSpacing: '-0.3px',
-            }}
-          >
-            KnockMedic
+          ) : (
             <span
               style={{
-                fontSize: '13px',
-                fontWeight: 700,
-                color: '#E84545',
-                marginLeft: '1px',
+                display: 'inline-flex',
+                alignItems: 'baseline',
+                fontSize: '18px',
+                fontWeight: 800,
+                color: '#FFFFFF',
+                letterSpacing: '-0.3px',
               }}
             >
-              +
+              KnockMedic
+              <span
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  color: '#E84545',
+                  marginLeft: '1px',
+                }}
+              >
+                +
+              </span>
             </span>
-          </span>
+          )}
         </div>
 
         {/* 2. HEADLINE */}

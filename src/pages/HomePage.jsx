@@ -426,52 +426,9 @@ export default function HomePage() {
               marginTop: '12px',
             }}
           >
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                backgroundColor: 'rgba(255, 255, 255, 0.72)',
-                border: '1px solid rgba(16, 185, 129, 0.25)',
-                padding: '4px 11px',
-                borderRadius: '999px',
-                boxShadow: '0 1px 3px rgba(13, 61, 43, 0.04)',
-              }}
-            >
-              <span
-                aria-hidden="true"
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  backgroundColor: '#10B981',
-                  borderRadius: '50%',
-                  boxShadow: '0 0 0 3px rgba(16, 185, 129, 0.18)',
-                  display: 'inline-block',
-                }}
-              />
-              <span
-                style={{
-                  fontSize: '12px',
-                  color: '#065F46',
-                  fontWeight: 600,
-                }}
-              >
-                Care network active
-              </span>
-            </div>
+           
 
-            <span
-              aria-hidden="true"
-              style={{
-                width: '1px',
-                backgroundColor: 'rgba(13, 61, 43, 0.14)',
-                height: '12px',
-              }}
-            />
-
-            <span style={{ fontSize: '12px', fontWeight: 500, color: COLORS.muted }}>
-              {getDate()}
-            </span>
+            
           </div>
         </section>
 
