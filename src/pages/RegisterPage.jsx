@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
@@ -55,6 +55,7 @@ const loadCashfreeSdk = () =>
 export default function RegisterPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [name, setName] = useState(user?.displayName || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -79,6 +80,17 @@ export default function RegisterPage() {
   );
 
   const hasPrefilledRef = useRef(Boolean(user));
+
+  useEffect(() => {
+    if (searchParams.get('payment') === 'success') {
+      localStorage.setItem('km_camp_registered_guest', 'true');
+      // try to get amount from localStorage if already set, else default
+      if (!localStorage.getItem('km_camp_amount')) {
+        localStorage.setItem('km_camp_amount', '₹249');
+      }
+      setIsSuccess(true);
+    }
+  }, [searchParams]);
 
   // Sync Firebase user info once if auth finishes loading after initial mount.
   useEffect(() => {
@@ -218,9 +230,10 @@ export default function RegisterPage() {
       const cashfree = await window.Cashfree({
         mode: cashfreeMode === 'production' ? 'production' : 'sandbox',
       });
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       const result = await cashfree.checkout({
-        paymentSessionId,
-        redirectTarget: '_modal',
+        paymentSessionId: paymentSessionId,
+        redirectTarget: isMobile ? '_self' : '_modal',
       });
 
       if (result?.error) {

@@ -1,7 +1,9 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import {
+  getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut as fbSignOut,
 } from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
@@ -86,6 +88,16 @@ export function AuthProvider({ children }) {
     return () => setOnSessionExpired(null);
   }, [clearSession]);
 
+  useEffect(() => {
+    getRedirectResult(auth).then((result) => {
+      if (result?.user) {
+        // redirect result exists, onAuthStateChanged will handle the rest
+      }
+    }).catch((err) => {
+      console.error('Redirect result error:', err);
+    });
+  }, []);
+
   // Firebase auth-state listener: on sign-in, sync with backend; on sign-out, clear.
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -110,21 +122,29 @@ export function AuthProvider({ children }) {
     return unsub;
   }, [syncWithBackend]);
 
-  // Google Sign-In via popup.
+  // Google Sign-In via redirect on iOS Safari and popup on other platforms.
   const signInWithGoogle = useCallback(async () => {
     setAuthError(null);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    if (isIOS) {
+      await signInWithRedirect(auth, googleProvider);
+      return;
+    }
+
     const prevUid = auth.currentUser?.uid;
-    const credential = await signInWithPopup(auth, googleProvider);
+    const result = await signInWithPopup(auth, googleProvider);
     // If Firebase was already signed in as the same UID (e.g. after a backend sync
     // failure), onAuthStateChanged does not re-fire, so trigger sync explicitly.
-    if (credential?.user && credential.user.uid === prevUid) {
+    if (result?.user && result.user.uid === prevUid) {
       try {
-        await syncWithBackend(credential.user);
+        await syncWithBackend(result.user);
       } catch (err) {
         setBackendUser(null);
         setAuthError(friendlySyncError(err));
       }
     }
+    return result;
   }, [syncWithBackend]);
 
   const signOut = useCallback(async () => {
