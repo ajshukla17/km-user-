@@ -95,11 +95,12 @@ export default function RegisterPage() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const [countdown, setCountdown] = useState(10);
+  const REDIRECT_SECONDS = 5;
+  const [countdown, setCountdown] = useState(REDIRECT_SECONDS);
 
   useEffect(() => {
     if (!isSuccess) return;
-    setCountdown(10);
+    setCountdown(REDIRECT_SECONDS);
     const interval = setInterval(() => {
       setCountdown((prev) => {
         if (prev <= 1) {
@@ -203,13 +204,20 @@ export default function RegisterPage() {
         { timeout: 15000 }
       );
 
-      const { paymentSessionId, orderId, finalAmount: serverAmount } = res.data?.data ?? {};
+      const {
+        paymentSessionId,
+        orderId,
+        finalAmount: serverAmount,
+        cashfreeMode,
+      } = res.data?.data ?? {};
       if (!paymentSessionId) {
         throw new Error('Could not initialize payment session. Please try again.');
       }
 
       await loadCashfreeSdk();
-      const cashfree = await window.Cashfree({ mode: 'sandbox' });
+      const cashfree = await window.Cashfree({
+        mode: cashfreeMode === 'production' ? 'production' : 'sandbox',
+      });
       const result = await cashfree.checkout({
         paymentSessionId,
         redirectTarget: '_modal',
@@ -220,6 +228,13 @@ export default function RegisterPage() {
       }
 
       if (result?.paymentDetails) {
+        try {
+          const campVerifyUrl = campOrderUrl.replace(/\/camp-order$/, '/camp-verify');
+          await axios.post(campVerifyUrl, { orderId }, { timeout: 10000 });
+        } catch {
+          /* Do not block user pass confirmation if verification sync lags; webhook/admin sync reconciles */
+        }
+
         setConfirmedDetails({
           name: name.trim(),
           email: email.trim(),
@@ -560,7 +575,7 @@ export default function RegisterPage() {
                 height: '100%',
                 borderRadius: '2px',
                 background: '#0D3D2B',
-                width: `${(countdown / 10) * 100}%`,
+                width: `${(countdown / REDIRECT_SECONDS) * 100}%`,
                 transition: 'width 1s linear',
               }} />
             </div>
