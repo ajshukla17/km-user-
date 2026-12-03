@@ -680,35 +680,6 @@ export default function RegisterPage() {
           </span>
         </div>
 
-        {/* Right: KnockMedic Logo */}
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <svg
-            height="20"
-            width="24"
-            viewBox="0 0 28 20"
-            fill="none"
-            aria-hidden="true"
-            style={{ marginRight: '8px', flexShrink: 0 }}
-          >
-            <path
-              d="M1.5 10.5H6L8.5 5.5L12.5 17L16.5 2.5L20 12.5L22.5 10.5H26.5"
-              stroke={COLORS.primary}
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <span
-            style={{
-              fontSize: '17px',
-              fontWeight: 700,
-              letterSpacing: '-0.4px',
-              color: COLORS.primary,
-            }}
-          >
-            KnockMedic
-          </span>
-        </div>
       </header>
 
       {/* MAIN CONTENT */}
